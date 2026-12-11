@@ -64,14 +64,16 @@ const SUMMARY_PANELS: SummaryPanel[] = [
     ]},
   },
   {
-    index: "03", title: "REGISTRO DE PROYECTOS", progress: "2",
+    index: "03", title: "REGISTRO DE PROYECTOS", progress: "3",
     rows: [
       { index: "01", title: "Carely — Plataforma E-Commerce & App Móvil", status: "2026" },
       { index: "02", title: "Anime CLI — Buscador y Catálogo en Terminal", status: "2026" },
+      { index: "03", title: "Valopedia — Wiki y tablero táctico de VALORANT", status: "2026" },
     ],
     bottom: { title: "IMPACTO", bullets: [
       "2 plataformas sincronizadas (Web + App móvil) y flujo de pago integrado",
       "Búsqueda instantánea por consola con filtrado por estado y género",
+      "Wiki interactiva + tablero táctico con exportación/importación de estrategias",
     ]},
   },
   {
@@ -155,6 +157,19 @@ const EXPANDED_PANELS: DetailPanel[] = [
         ],
         images: ["/projects/anime-cli-1.webp"],
         repo: "https://github.com/AndresAkm/ani-esp.git",
+        repoLabel: "VER REPOSITORIO",
+      },
+      {
+        heading: "Valopedia — Wiki y tablero táctico de VALORANT",
+        date: "2026 · Desarrollador Frontend",
+        bullets: [
+          "Problema: Consultar información de VALORANT (agentes, mapas, arsenal y rangos) y planear estrategias suele requerir varias fuentes y herramientas separadas.",
+          "Solución: Web app tipo enciclopedia con datos en tiempo real, hero interactivo con esfera 3D de agentes (three.js) y tablero táctico para diseñar, guardar y exportar estrategias con validación de datos (zod) y rutas por hash para hosting estático.",
+          "Stack: React 18, TypeScript, Vite, three.js, zod, Vitest, ESLint, Prettier.",
+          "Resultados: Referencia unificada (agentes/mapas/arsenal/rangos) + tablero estratégico exportable/importable en una sola SPA ligera.",
+        ],
+        images: ["/projects/valopedia-1.png", "/projects/valopedia-2.png"],
+        repo: "https://github.com/AndresAkm/valopedia",
         repoLabel: "VER REPOSITORIO",
       },
     ],

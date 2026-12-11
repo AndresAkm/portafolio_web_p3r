@@ -146,9 +146,6 @@ function VideoBackdrop({ warmed, active, ready, onReady }: {
                 backgroundImage: `url(${item.poster})`,
                 backgroundSize: "cover",
                 backgroundPosition: isMobile ? "center 35%" : "center",
-                transform: isReady ? "scale(1)" : "scale(1.015)",
-                filter: isReady ? "blur(0px)" : "blur(4px)",
-                transition: "transform 600ms ease, filter 600ms ease",
               }}
             />
             <video
@@ -158,13 +155,12 @@ function VideoBackdrop({ warmed, active, ready, onReady }: {
               muted
               playsInline
               preload={warmed.has(item.key) ? "auto" : "metadata"}
-              onTimeUpdate={(e) => {
-                if (e.currentTarget.currentTime >= 0.2) onReady(item.key);
-              }}
+              onLoadedData={() => onReady(item.key)}
+              onPlaying={() => onReady(item.key)}
               aria-hidden="true"
               data-mobile-bg={isMobile ? "" : undefined}
               className="absolute inset-0 w-full h-full object-cover"
-              style={{ zIndex: 1, opacity: isReady ? 1 : 0, transition: "opacity 400ms ease" }}
+              style={{ zIndex: 1, opacity: isReady ? 1 : 0, transition: "opacity 180ms ease" }}
             >
               <source src={item.src} type="video/mp4" />
             </video>
@@ -306,6 +302,26 @@ export default function Menu() {
     return () => clearInterval(timer);
   }, [started, handleStart]);
 
+  useEffect(() => {
+    if (started || prefersReducedMotion) return;
+    const urls = [menuSources.intro, menuSources.loop];
+    const videos = urls.map((url) => {
+      const v = document.createElement("video");
+      v.preload = "auto";
+      v.muted = true;
+      v.playsInline = true;
+      v.src = url;
+      v.load();
+      return v;
+    });
+    return () => {
+      for (const v of videos) {
+        v.removeAttribute("src");
+        v.load();
+      }
+    };
+  }, [started, prefersReducedMotion]);
+
   /* ---------------- MENU DELAY ---------------- */
 
   useEffect(() => {
@@ -368,9 +384,9 @@ export default function Menu() {
       window.setTimeout(() => {
         if (pendingScreenRef.current !== screen) return;
         finishSwap(screen);
-      }, 1400);
+      }, 700);
     } else {
-      const swapDelay = screen === "menu" ? 580 : 220;
+      const swapDelay = screen === "menu" ? 260 : 180;
       window.setTimeout(() => finishSwap(screen), swapDelay);
     }
   };
@@ -490,6 +506,78 @@ export default function Menu() {
           />
 
           {/* WHITE BACKDROP — fills the space opened up on the left */}
+          {currentScreen === "menu" && (
+            <div className="absolute inset-0" style={{ background: "#ffffff", zIndex: 0 }} />
+          )}
+
+                    {/* LOOP VIDEO */}
+          {currentScreen === "menu" && vidsReady && (
+            <div
+              className="absolute inset-0"
+              style={{ transform: isMobile ? "none" : "translateX(15%)", zIndex: 1, pointerEvents: "none" }}
+            >
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundImage: "url('/posters/menu.webp')",
+                  backgroundSize: "cover",
+                  backgroundPosition: isMobile ? "22% center" : "center",
+                }}
+              />
+              <video
+                autoPlay={!prefersReducedMotion} loop={!prefersReducedMotion} muted playsInline
+                preload="auto"
+                poster="/posters/menu.webp"
+                src={menuSources.loop}
+                data-mobile-bg={isMobile ? "" : undefined}
+                onPlaying={() => setMenuLoopReady(true)}
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{
+                  objectPosition: isMobile ? "22% center" : "center",
+                  opacity: 1,
+                }}
+              />
+            </div>
+          )}
+
+          {/* INTRO VIDEO */}
+          {currentScreen === "menu" && vidsReady && (
+            <div
+              className="absolute inset-0"
+              style={{
+                transform: isMobile ? "none" : "translateX(15%)",
+                zIndex: 2,
+                opacity: introFinished ? 0 : 1,
+                transition: "opacity 120ms linear",
+                pointerEvents: "none",
+              }}
+            >
+              <div
+                className="absolute inset-0"
+                style={{
+                  backgroundImage: "url('/posters/menu-intro.webp')",
+                  backgroundSize: "cover",
+                  backgroundPosition: isMobile ? "22% center" : "center",
+                }}
+              />
+              <video
+                autoPlay={!prefersReducedMotion} muted playsInline
+                preload="auto"
+                poster="/posters/menu-intro.webp"
+                src={menuSources.intro}
+                data-mobile-bg={isMobile ? "" : undefined}
+                onPlaying={() => setMenuVidReady(true)}
+                onEnded={() => setIntroFinished(true)}
+                className="absolute inset-0 w-full h-full object-cover"
+                style={{
+                  objectPosition: isMobile ? "22% center" : "center",
+                  opacity: 1,
+                }}
+              />
+            </div>
+          )}
+
+{/* WHITE BACKDROP — fills the space opened up on the left */}
           {currentScreen === "menu" && (
             <div className="absolute inset-0" style={{ background: "#ffffff", zIndex: 0 }} />
           )}
